@@ -9,11 +9,12 @@ import {
   type DataTableCell,
   type DataTableColumn,
 } from "gloomberb/components";
-import { useCapabilityInvoker, usePaneTickerIdentity, usePluginPaneState } from "gloomberb/react";
+import { useAssetData, useCapabilityInvoker, usePaneTickerIdentity, usePluginPaneState } from "gloomberb/react";
 import { blendHex, colors } from "gloomberb/theme";
 import type { PaneProps } from "gloomberb/types/plugin";
 import { Box, Text } from "gloomberb/ui";
 import { formatIv, formatPrice, mark, rowsForExpiration } from "./client";
+import { createGloomProvider, createThetaDataProvider, type OptionsProviderId } from "./providers";
 import { OPTIONS_CAPABILITY_ID, OPTIONS_PANE_ID, type ChainSnapshot, type StrikeRow } from "./types";
 
 type OptionColumn = DataTableColumn & {
@@ -98,12 +99,24 @@ export function OptionsPane({ focused, width, height }: PaneProps) {
   const { symbol } = usePaneTickerIdentity();
   const ticker = symbol?.trim().toUpperCase() ?? "";
   const capability = useCapabilityInvoker();
+  const assetData = useAssetData();
   const [snapshot, setSnapshot] = useState<ChainSnapshot | null>(null);
   const [selectedExpiry, setSelectedExpiry] = usePluginPaneState<string>("expiry", "");
+  const [selectedSource, setSelectedSource] = usePluginPaneState<OptionsProviderId>("source", "thetadata");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const requestRef = useRef<AbortController | null>(null);
+
+  const source = selectedSource === "gloom" ? "gloom" : "thetadata";
+  const provider = useMemo(() => source === "gloom"
+    ? createGloomProvider(assetData)
+    : createThetaDataProvider(async (symbol, signal) => capability.invokeCapability<ChainSnapshot>(
+      OPTIONS_CAPABILITY_ID,
+      "chain",
+      { symbol },
+      { signal },
+    )), [assetData, capability, source]);
 
   const refresh = useCallback(async () => {
     if (!ticker) return;
@@ -113,12 +126,7 @@ export function OptionsPane({ focused, width, height }: PaneProps) {
     setLoading(true);
     setError(null);
     try {
-      const data = await capability.invokeCapability<ChainSnapshot>(
-        OPTIONS_CAPABILITY_ID,
-        "chain",
-        { symbol: ticker },
-        { signal: controller.signal },
-      );
+      const data = await provider.load(ticker, controller.signal);
       if (controller.signal.aborted) return;
       setSnapshot(data);
       setUpdatedAt(Date.now());
@@ -128,7 +136,7 @@ export function OptionsPane({ focused, width, height }: PaneProps) {
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [capability, ticker]);
+  }, [provider, ticker]);
 
   useEffect(() => {
     setSnapshot(null);
@@ -147,6 +155,11 @@ export function OptionsPane({ focused, width, height }: PaneProps) {
     () => expirations.map((expiry) => ({ label: expiryTabLabel(expiry, snapshot), value: expiry })),
     [expirations, snapshot],
   );
+  const sourceTabs = useMemo(() => [
+    { label: "ThetaData", value: "thetadata" },
+    { label: "Gloom", value: "gloom" },
+  ], []);
+  const onSelectSource = useCallback((value: string) => setSelectedSource(value === "gloom" ? "gloom" : "thetadata"), [setSelectedSource]);
   const onSelectExpiry = useCallback((value: string) => setSelectedExpiry(value), [setSelectedExpiry]);
   const expiryTabsInHeader = usePaneHeaderTabs({ tabs, activeValue: activeExpiry, onSelect: onSelectExpiry, focused });
   const rows = useMemo(() => rowsForExpiration(snapshot, activeExpiry), [snapshot, activeExpiry]);
@@ -166,15 +179,16 @@ export function OptionsPane({ focused, width, height }: PaneProps) {
 
   if (!ticker) return <EmptyState title="Choose an underlying ticker." hint="Link this pane to a ticker pane from the pane menu, or open FFA with a ticker." />;
 
-  const tabRowCount = expiryTabsInHeader ? 0 : 1;
+  const tabRowCount = 1 + (expiryTabsInHeader || tabs.length === 0 ? 0 : 1);
   const headerRowCount = 1;
   return (
     <Box flexDirection="column" width={width} height={height}>
+      <Tabs tabs={sourceTabs} activeValue={source} onSelect={onSelectSource} focused={focused} variant="underline" dense />
       {!expiryTabsInHeader && tabs.length > 0 ? <Tabs tabs={tabs} activeValue={activeExpiry} onSelect={onSelectExpiry} focused={focused} variant="underline" dense /> : null}
       <Box flexDirection="row" height={1} gap={2}>
         <Text fg={colors.textBright}>{ticker}</Text>
         <Text fg={snapshot?.spot ? colors.text : colors.textMuted}>{snapshot?.spot ? `$${snapshot.spot.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Option chain"}</Text>
-        <Text fg={colors.textMuted}>{snapshot ? `${rows.length} strikes` : "ThetaData"}</Text>
+        <Text fg={colors.textMuted}>{snapshot ? `${rows.length} strikes · ${snapshot.sourceLabel || provider.label}` : provider.label}</Text>
       </Box>
       <PaneStatusBody
         align="center"

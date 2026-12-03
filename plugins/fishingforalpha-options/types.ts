@@ -26,6 +26,7 @@ export interface ChainSnapshot {
   symbol: string;
   spot: number;
   timestamp: string;
+  sourceLabel?: string;
   available_expirations: string[];
   options_chain: OptionQuote[];
 }
