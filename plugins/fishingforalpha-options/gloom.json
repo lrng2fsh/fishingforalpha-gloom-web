@@ -1,0 +1,20 @@
+{
+  "id": "fishingforalpha-options",
+  "name": "FishingForAlpha Options",
+  "icon": "icon.svg",
+  "tagline": "ThetaData option chain for your selected ticker",
+  "description": "A Gloom pane that displays live option quotes from a local FishingForAlpha ThetaData backend.",
+  "categories": ["trading"],
+  "targets": ["cli", "tui", "desktop", "web"],
+  "contributes": {
+    "panes": ["fishingforalpha-options"],
+    "shortcuts": [
+      {
+        "code": "FFA",
+        "name": "FishingForAlpha Options",
+        "description": "Open the ThetaData option chain for the selected ticker."
+      }
+    ]
+  },
+  "minGloom": "0.20.26"
+}

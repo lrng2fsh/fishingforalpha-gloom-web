@@ -1,76 +1,27 @@
-<div align="center">
+# FishingForAlpha Web
 
-<img src="src/assets/gloomberb-logo.svg" alt="Gloomberb logo" width="76" />
+FishingForAlpha Web is a browser-first trading and research workspace based on the open-source [Gloom](https://github.com/gloom-sh/gloomberb) application. It keeps Gloom's pane layout, keyboard-driven navigation, and market research tools, with a bundled FishingForAlpha ThetaData options-chain pane.
 
-# Gloomberb
+## Local development
 
-**Open-source finance terminal. Fast, keyboard-driven, and extensible.**
-
-<a href="#install"><strong>Install</strong></a>
-&nbsp;&middot;&nbsp;
-<a href="https://gloom.sh/download/desktop"><strong>Desktop app</strong></a>
-&nbsp;&middot;&nbsp;
-<a href="https://term.gloom.sh"><strong>Try it in the browser</strong></a>
-&nbsp;&middot;&nbsp;
-<a href="https://gloom.sh/discord">Discord</a>
-&nbsp;&middot;&nbsp;
-<a href="README.zh-CN.md">简体中文</a>
-&nbsp;&middot;&nbsp;
-<a href="README.ja.md">日本語</a>
-&nbsp;&middot;&nbsp;
-<a href="README.tr.md">Türkçe</a>
-
-<br />
-<br />
-
-<img src="docs/assets/gloom-desktop.webp" alt="Gloom showing a chart, an options chain, company details and analyst ratings for NVDA." width="840" />
-
-<sub>Backed by <a href="https://adjacent.markets/?ref=gloomberb"><img src="docs/assets/adjacent.svg" alt="" width="12" height="12" /> Adjacent</a></sub>
-
-</div>
-
-Quotes, charts, financials, filings, options, news and your portfolio in one workspace you drive from the keyboard. Type `DES AAPL` for company details or `GP NVDA` for a chart. It runs in your terminal (macOS, Linux, Windows), as a desktop app (macOS, Windows), and in the browser.
-
-## Install
-
-macOS or Linux:
-
-```bash
-curl -fsSL gloom.sh/install | bash
-```
-
-Windows, in PowerShell:
+This checkout is a standalone fork. It requires [Bun](https://bun.sh/) and Git for Windows.
 
 ```powershell
-irm https://gloom.sh/install.ps1 | iex
+bun install
+bun run web:build
+bunx wrangler dev
 ```
 
-Or with [Bun](https://bun.sh), on any of them:
+Open the local address printed by Wrangler. The app's **FFA** command opens the bundled options chain. For live chain data, start the FishingForAlpha backend and ThetaData service, then set the pane's **Backend API base URL** if it is not `http://127.0.0.1:8000/api`.
 
-```bash
-bun install -g @gloom-sh/terminal
+When developing with Wrangler on its default `localhost:8787` address, the backend must allow that origin in its CORS settings. A browser hosted on a public domain also needs a public HTTPS API endpoint configured with matching CORS rules; browsers cannot reach a user's private localhost service from a remote site.
+
+## Upstream and license
+
+This project is a fork of [gloom-sh/gloomberb](https://github.com/gloom-sh/gloomberb). The upstream application is MIT licensed; the original [LICENSE](LICENSE) and copyright notice are preserved. This fork's custom web branding and FishingForAlpha plugin are maintained separately from upstream.
+
+To compare or sync upstream changes:
+
+```powershell
+git fetch upstream
 ```
-
-`npm install -g @gloom-sh/terminal` works too, but the command runs on Bun, so install [Bun](https://bun.sh) first.
-
-Then run `gloom` (or `gloomberb`, except from the Windows PowerShell install). On Apple Silicon the script also installs the desktop app, Gloom.app. Homebrew, the Windows desktop installer and manual downloads are in the [installation guide](docs/installation.md).
-
-Charts draw as images in Kitty-compatible terminals such as Ghostty, Kitty and WezTerm, and as text elsewhere.
-
-## Start
-
-Press `Ctrl+P` for the command bar, or `` ` `` to search for a ticker. `HELP` lists every command and shortcut, and the [function catalog](https://gloom.sh/docs/functions) shows them all.
-
-From your shell, `gloom quote AAPL` prints a quote; add `--json` for scripts. The [user guide](docs/usage.md) covers charts, shortcuts, the CLI and connecting your brokerages with SnapTrade.
-
-## Data and privacy
-
-Free market data is delayed: quotes by 15 minutes, news by 12 hours. Plus and Pro add real-time data. Market data and Ask Gloom come from [Gloom Cloud](https://gloom.sh/cloud), a hosted service that is not open source; the app itself is MIT licensed. See [what is open and what is not](docs/open-source.md).
-
-Crash reports and usage counts can be turned off: [what is sent](docs/telemetry.md).
-
-## Plugins and contributing
-
-Plugins add panes, data sources, brokers and commands. Install one from GitHub with `gloom install gloom-sh/gloom-tv`, or build your own with the [plugin guide](PLUGINS.md#your-first-pane). To work on Gloom itself, clone it with `git clone --filter=blob:none https://github.com/gloom-sh/gloomberb.git` and read [CONTRIBUTING.md](CONTRIBUTING.md).
-
-[MIT licensed](LICENSE). Built with [OpenTUI](https://opentui.com/). [Sponsor Gloom](https://gloom.sh/sponsor).

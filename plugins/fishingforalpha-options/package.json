@@ -1,0 +1,13 @@
+{
+  "name": "fishingforalpha-gloom-options",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.tsx",
+  "browser": "index.browser.tsx",
+  "description": "FishingForAlpha ThetaData options chain pane for Gloom-based web workspace",
+  "peerDependencies": {
+    "gloomberb": ">=0.20.26",
+    "react": ">=19"
+  }
+}

@@ -21,31 +21,26 @@ const args = process.argv.slice(2);
 const root = process.cwd();
 const outdir = resolve(takeOption(args, "--out") ?? join(root, "dist", "web"));
 const keepNames = args.includes("--keep-names");
-const extraPluginDirs = args.flatMap((arg, index) => (arg === "--plugin" && args[index + 1] ? [resolve(args[index + 1]!)] : []));
+const extraPluginDirs = [
+  join(root, "plugins", "fishingforalpha-options"),
+  ...args.flatMap((arg, index) => (arg === "--plugin" && args[index + 1] ? [resolve(args[index + 1]!)] : [])),
+];
 const arrayPolyfill = await es2023ArrayMethodsScript();
 await rm(outdir, { recursive: true, force: true });
 await mkdir(outdir, { recursive: true });
 // Tabs get the plain mark, like gloom.sh; the app icon tile is too small to read at 16px.
-await writeFile(join(outdir, "favicon.svg"), await readFile(join(root, "src/assets/gloomberb-mark.svg")));
-await writeFile(join(outdir, "favicon.ico"), await readFile(join(root, "src/assets/gloomberb-mark.ico")));
-// A web app manifest makes the browser offer "Install Gloom": the terminal
-// then gets its own window and a Dock or taskbar icon. People who start in the
-// browser come back far less often than people with the app installed.
-await writeFile(join(outdir, "app-icon-256.png"), await readFile(join(root, "icon.iconset/icon_256x256.png")));
-await writeFile(join(outdir, "app-icon-512.png"), await readFile(join(root, "icon.iconset/icon_512x512.png")));
+await writeFile(join(outdir, "favicon.svg"), await readFile(join(root, "src/assets/fishingforalpha-mark.svg")));
+// The manifest makes the browser offer FishingForAlpha as an installed web app.
 await writeFile(join(outdir, "manifest.webmanifest"), `${JSON.stringify({
-  name: "Gloom",
-  short_name: "Gloom",
-  description: "An open-source financial terminal.",
+  name: "FishingForAlpha",
+  short_name: "FFA",
+  description: "Options analytics and market research workspace.",
   start_url: "/",
   scope: "/",
   display: "standalone",
   // The colour before the page draws; the window colours follow the chosen theme.
   background_color: "#272a34",
-  icons: [
-    { src: "/app-icon-256.png", sizes: "256x256", type: "image/png" },
-    { src: "/app-icon-512.png", sizes: "512x512", type: "image/png" },
-  ],
+  icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
 }, null, 2)}\n`);
 
 /**
@@ -112,10 +107,8 @@ async function buildPage(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title}</title>
-  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/app-icon-256.png">
   <link rel="stylesheet" href="${href(stylesheet)}">
 </head>
 <body>
@@ -168,7 +161,7 @@ await buildPage(
     ? fileURLToPath(new URL("./pane-chrome/ui-audit-web-entry.ts", import.meta.url))
     : join(root, "src/renderers/browser/main.tsx"),
   {
-    title: "Gloom",
+    title: "FishingForAlpha",
     // The app keeps its last frame in localStorage, which the page draws
     // while the script loads; a first visit gets the bare shell.
     bootFrame: { source: `JSON.parse(localStorage.getItem(${JSON.stringify(BROWSER_STORAGE_KEYS.bootFrame)}) || "null")` },
@@ -176,4 +169,4 @@ await buildPage(
   "index.html",
   { __GLOOM_WEB_PLUGINS__: JSON.stringify(bundledPlugins) },
 );
-await buildPage("share", join(root, "src/renderers/share/main.tsx"), { title: "Gloom Share", loadingText: "Loading shared view..." }, "share.html");
+await buildPage("share", join(root, "src/renderers/share/main.tsx"), { title: "FishingForAlpha Share", loadingText: "Loading shared view..." }, "share.html");

@@ -1,4 +1,4 @@
-import { AsciiText, Box, useContextMenu, useUiHost, type BoxRenderable } from "../../../ui";
+import { AsciiText, Box, Text, useContextMenu, useUiHost, type BoxRenderable } from "../../../ui";
 import { withPluginContextMenuItems } from "../../../ui/context-menu";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNativeRenderer, useRendererHost, useUiCapabilities } from "../../../ui";
@@ -912,7 +912,8 @@ export function Shell({
           justifyContent="center"
         >
           <Box flexDirection="column" alignItems="center">
-            <AsciiText text="Gloom" font="wordmark" color={colors.textMuted} />
+            <AsciiText text="FFA" font="wordmark" color={colors.textMuted} />
+            <Text fg={colors.textDim}>FishingForAlpha</Text>
             <Box height={1} />
             {/* An empty layout starts at the command bar: a click opens it, the key is beside it. */}
             <Button

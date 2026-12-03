@@ -20,6 +20,8 @@
 
 Every plugin that runs on the web is compiled into the build, so Polls and Prediction Markets are there on first load. Disable any of them from the plugin directory.
 
+FishingForAlpha Web also bundles the ThetaData options-chain pane from `plugins/fishingforalpha-options`. It calls the configured FishingForAlpha API from the browser, so the API must allow the web app's origin through CORS. A browser page served remotely cannot reach a backend running only on the user's localhost.
+
 The browser app does not install plugins: a plugin is code that would run with your session and the app's own modules, so there is nothing to sandbox it with. The desktop app and the terminal install them. The plugin directory still lists every plugin and says where each one runs.
 
 ## Not in the browser
