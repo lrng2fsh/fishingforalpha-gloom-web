@@ -9,7 +9,7 @@ This checkout is a standalone fork. It requires [Bun](https://bun.sh/) and Git f
 ```powershell
 bun install
 bun run web:build
-bunx wrangler dev
+bun x --bun wrangler dev
 ```
 
 Open the local address printed by Wrangler. The app's **FFA** command opens the bundled options chain. Each options pane can switch between **ThetaData** and **Gloom** data sources. For live chain data, start the FishingForAlpha backend and ThetaData service, then set the pane's **Backend API base URL** if it is not `http://127.0.0.1:8000/api`.
